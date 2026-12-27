@@ -1,0 +1,17 @@
+services:
+  desktop:
+    image: ghcr.io/lamht/linux-desktop-selkies:latest
+    container_name: linux-desktop-selkies
+    restart: unless-stopped
+    shm_size: "2gb"
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: Asia/Ho_Chi_Minh
+      PIXELFLUX_WAYLAND: "true"
+      SELKIES_DESKTOP: "true"
+    ports:
+      - "7902:3001"
+    volumes:
+      - ./config:/config
+      - ./download:/download
