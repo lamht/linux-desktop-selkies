@@ -21,7 +21,7 @@ RUN apt-get update \
 
 COPY root/ /
 
-RUN chmod +x /custom-cont-init.d/10-desktop-config
+RUN chmod +x /custom-cont-init.d/10-desktop-config /usr/local/bin/coccoc-selkies
 
 EXPOSE 3001
 VOLUME ["/config", "/download"]
