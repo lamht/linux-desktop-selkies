@@ -1,16 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Prefer the Xwayland socket that actually exists over a stale DISPLAY value.
+# Select the active Xwayland socket instead of inheriting a stale DISPLAY.
+found_display=""
 for socket in /tmp/.X11-unix/X*; do
   [ -S "$socket" ] || continue
   display_number="${socket##*/X}"
-  export DISPLAY=":$display_number"
+  found_display=":$display_number"
   break
 done
 
-# This image uses Xwayland for X11 applications. Avoid inheriting a stale
-# Wayland socket from another desktop/session.
+if [ -z "$found_display" ]; then
+  echo "Coc Coc launcher: no Xwayland socket found in /tmp/.X11-unix" >&2
+  exit 1
+fi
+
+export DISPLAY="$found_display"
 unset WAYLAND_DISPLAY
 
-exec /usr/bin/coccoc-browser --no-first-run "$@"
+# The container does not provide the namespaces required by Chromium's
+# sandbox. Keep the browser usable without granting extra Docker privileges.
+exec /usr/bin/coccoc-browser \
+  --no-sandbox \
+  --disable-dev-shm-usage \
+  --no-first-run "$@"
