@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Prefer the Xwayland socket that actually exists over a stale DISPLAY value.
+for socket in /tmp/.X11-unix/X*; do
+  [ -S "$socket" ] || continue
+  display_number="${socket##*/X}"
+  export DISPLAY=":$display_number"
+  break
+done
+
+# This image uses Xwayland for X11 applications. Avoid inheriting a stale
+# Wayland socket from another desktop/session.
+unset WAYLAND_DISPLAY
+
+exec /usr/bin/coccoc-browser --no-first-run "$@"
