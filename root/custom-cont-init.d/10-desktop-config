@@ -17,6 +17,16 @@ EOF
   chown abc:abc "$QB_CONFIG"
 fi
 
+# Route desktop-menu launches through a wrapper that selects the active
+# Xwayland display socket. The Selkies environment can export DISPLAY=:1
+# while Xwayland is actually listening on :0.
+for desktop_file in /usr/share/applications/*coccoc*.desktop; do
+  [ -f "$desktop_file" ] || continue
+  if grep -qE '^Exec=.*coccoc-browser' "$desktop_file"; then
+    sed -i -E 's|^Exec=.*|Exec=/usr/local/bin/coccoc-selkies %U|' "$desktop_file"
+  fi
+done
+
 # Set Cốc Cốc as the initial HTTP/HTTPS handler without replacing user edits.
 MIME_APPS="/config/.config/mimeapps.list"
 install -d -o abc -g abc "$(dirname "$MIME_APPS")"
