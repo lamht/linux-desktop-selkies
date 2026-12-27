@@ -1,0 +1,33 @@
+#!/usr/bin/with-contenv bash
+set -euo pipefail
+
+install -d -m 0777 /download /download/.incomplete
+
+# Keep qBittorrent's initial download location persistent under /config.
+QB_CONFIG="/config/.config/qBittorrent/qBittorrent.conf"
+install -d -o abc -g abc "$(dirname "$QB_CONFIG")"
+
+if [ ! -f "$QB_CONFIG" ]; then
+  cat > "$QB_CONFIG" <<'EOF'
+[Preferences]
+Downloads\\SavePath=/download/
+Downloads\\TempPath=/download/.incomplete/
+Downloads\\TempPathEnabled=true
+EOF
+  chown abc:abc "$QB_CONFIG"
+fi
+
+# Set Cốc Cốc as the initial HTTP/HTTPS handler without replacing user edits.
+MIME_APPS="/config/.config/mimeapps.list"
+install -d -o abc -g abc "$(dirname "$MIME_APPS")"
+if [ ! -f "$MIME_APPS" ]; then
+  cat > "$MIME_APPS" <<'EOF'
+[Default Applications]
+x-scheme-handler/http=coccoc-browser.desktop
+x-scheme-handler/https=coccoc-browser.desktop
+text/html=coccoc-browser.desktop
+EOF
+  chown abc:abc "$MIME_APPS"
+fi
+
+echo "Desktop initialized; downloads are stored in /download"
