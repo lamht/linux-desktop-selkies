@@ -16,6 +16,13 @@ RUN apt-get update \
        > /etc/apt/sources.list.d/coccoc-browser.list \
     && apt-get update \
     && apt-get install -y --no-install-recommends coccoc-browser-stable \
+    && install -d /etc/opt/coccoc-browser/policies/managed \
+    && printf '%s\\n' \
+       '{' \
+       '  "DownloadDefaultDirectory": "/download",' \
+       '  "PromptForDownloadLocation": false' \
+       '}' \
+       > /etc/opt/coccoc-browser/policies/managed/downloads.json \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /var/tmp/* /tmp/*
 
