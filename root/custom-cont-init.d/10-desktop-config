@@ -18,8 +18,8 @@ if ! grep -q '^\[Preferences\]$' "$QB_CONFIG"; then
   printf '\n[Preferences]\n' >> "$QB_CONFIG"
 fi
 
-# Replace only the default completed-download directory.
-sed -i '/^Downloads\\SavePath=/d' "$QB_CONFIG"
+# Remove any existing SavePath spelling and add the default under Preferences.
+sed -i '/^Downloads.*SavePath=/d' "$QB_CONFIG"
 sed -i '/^\[Preferences\]/a Downloads\\SavePath=/download/' "$QB_CONFIG"
 chown abc:abc "$QB_CONFIG"
 
