@@ -1,3 +1,4 @@
+name: linux-desktop
 services:
   desktop:
     image: ghcr.io/lamht/linux-desktop-selkies:latest
