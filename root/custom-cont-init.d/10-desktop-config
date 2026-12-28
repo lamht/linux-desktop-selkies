@@ -3,19 +3,25 @@ set -euo pipefail
 
 install -d -m 0777 /download /download/.incomplete
 
-# Keep qBittorrent's initial download location persistent under /config.
+# Keep qBittorrent's download location persistent under /config.
+# Only set SavePath; leave TempPath and TempPathEnabled untouched.
 QB_CONFIG="/config/.config/qBittorrent/qBittorrent.conf"
 install -d -o abc -g abc "$(dirname "$QB_CONFIG")"
 
 if [ ! -f "$QB_CONFIG" ]; then
   cat > "$QB_CONFIG" <<'EOF'
 [Preferences]
-Downloads\\SavePath=/download/
-Downloads\\TempPath=/download/.incomplete/
-Downloads\\TempPathEnabled=true
 EOF
-  chown abc:abc "$QB_CONFIG"
 fi
+
+if ! grep -q '^\[Preferences\]$' "$QB_CONFIG"; then
+  printf '\n[Preferences]\n' >> "$QB_CONFIG"
+fi
+
+# Replace only the default completed-download directory.
+sed -i '/^Downloads\\SavePath=/d' "$QB_CONFIG"
+sed -i '/^\[Preferences\]/a Downloads\\SavePath=/download/' "$QB_CONFIG"
+chown abc:abc "$QB_CONFIG"
 
 # Route desktop-menu launches through a wrapper that selects the active
 # Xwayland display socket. The Selkies environment can export DISPLAY=:1
